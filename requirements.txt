@@ -1,0 +1,8 @@
+telethon>=1.46,<2
+python-dotenv
+openai>=1.40
+# for the tasks themselves
+requests
+pandas
+openpyxl
+beautifulsoup4

@@ -1,0 +1,10 @@
+railway-variables.txt
+.env
+*.env
+*.session*
+secrets/
+data/
+work/
+logs/
+.venv/
+__pycache__/

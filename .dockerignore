@@ -1,0 +1,14 @@
+railway-variables.txt
+.env
+*.env
+*.session*
+secrets/
+data/
+work/
+logs/
+.venv/
+__pycache__/
+.git
+tests/
+login.py
+*.md

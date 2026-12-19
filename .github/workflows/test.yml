@@ -1,0 +1,30 @@
+name: test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t agent .
+      - name: task commands cannot reach the login or keys
+        run: docker run --rm -v "$PWD/tests:/tests:ro" agent python /tests/container_test.py
+      - name: same, with a volume mounted like on Railway
+        run: docker run --rm -v vol:/vol -e RAILWAY_VOLUME_MOUNT_PATH=/vol -v "$PWD/tests:/tests:ro" agent python /tests/container_test.py
+      - name: agent tests
+        run: |
+          for t in guard approvals github catchup; do
+            docker run --rm -e AGENT_TEST=1 -e TG_API_ID=1 -e TG_API_HASH=x -v "$PWD/tests:/app/tests:ro" agent python tests/test_$t.py
+          done
+      - name: missing settings give a clear message and no restart loop
+        run: |
+          timeout 60 docker run --rm agent > out.txt 2>&1 && exit 1 || test $? -eq 1
+          cat out.txt; grep -q "Run login.py" out.txt
+      - name: stops quickly when Railway asks
+        run: |
+          S=$(docker run --rm agent python -c "from telethon.sessions import StringSession as S; from telethon.crypto import AuthKey; s=S(); s.set_dc(2,'149.154.167.50',443); s.auth_key=AuthKey(bytes(range(256))); print(s.save())")
+          docker run -d --name a -e RAILWAY_ENVIRONMENT=test -e STARTUP_DELAY=300 -e TG_API_ID=1 -e TG_API_HASH=x -e TG_SESSION="$S" agent
+          sleep 15; docker logs a; docker logs a 2>&1 | grep -q "separate user"
+          time docker stop -t 10 a; test "$(docker inspect -f '{{.State.ExitCode}}' a)" = 0
