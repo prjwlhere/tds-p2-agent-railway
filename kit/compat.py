@@ -48,7 +48,10 @@ def _argv(cmd: str) -> list[str]:
 
 def _env(workdir: str) -> dict:
     return {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": workdir, "LANG": "C.UTF-8", "TZ": "IST-5:30",
-            "PYTHONDONTWRITEBYTECODE": "1"}
+            "PYTHONDONTWRITEBYTECODE": "1",
+            # local commits need some name; tasks can still set their own with git -c user.name=...
+            "GIT_AUTHOR_NAME": "task", "GIT_AUTHOR_EMAIL": "task@localhost",
+            "GIT_COMMITTER_NAME": "task", "GIT_COMMITTER_EMAIL": "task@localhost"}
 
 
 def _give_to_task(path: str):

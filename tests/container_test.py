@@ -53,6 +53,9 @@ async def main():
     r = await sh("python3 sub/a.py; echo '# x' >> sub/a.py && echo edited; python3 -c 'import pandas, requests, openpyxl, bs4'"
                  " && echo libs; git --version; jq --version; date +%Z; exit 3")
     check("normal work is possible", all(x in r for x in ("42", "edited", "libs", "git version", "jq-", "IST", "[exit 3]")), r)
+    r = await sh("git init -q repo && cd repo && printf '%s' 'awake-test 12345' > awake.txt && git add . && git commit -qm x "
+                 "&& git rev-parse HEAD:awake.txt && git hash-object awake.txt")
+    check("git blob hash task: repo, commit and hash", r.count("019f722368876fd8c1a1f56e6560fd12d055b3cf") == 2, r)
     t0 = time.time()
     r = await sh("(sleep 300; echo late > bg) & echo started")
     await asyncio.sleep(1)
