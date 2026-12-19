@@ -55,6 +55,7 @@ async def main():
     check("normal work is possible", all(x in r for x in ("42", "edited", "libs", "git version", "jq-", "IST", "[exit 3]")), r)
     t0 = time.time()
     r = await sh("(sleep 300; echo late > bg) & echo started")
+    await asyncio.sleep(1)
     left = [p for p in os.listdir("/proc") if p.isdigit() and os.path.exists(f"/proc/{p}")
             and os.stat(f"/proc/{p}").st_uid == 10001]
     check("background processes do not hang or survive", "started" in r and time.time() - t0 < 10 and not left, (r, left))
