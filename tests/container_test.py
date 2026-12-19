@@ -69,7 +69,7 @@ async def main():
         return out.get("hookSpecificOutput", {}).get("permissionDecision") == "deny"
     for name, x in (("data folder", g("Read", file_path=agent.DATA + "/logs/run.out")),
                     ("code", g("Read", file_path="/app/agent.py")), ("login variable", g("Bash", command="echo $TG_SESSION")),
-                    ("/data by shell", g("Bash", command="ls /data"))):
+                    ("data folder by shell", g("Bash", command=f"ls {agent.DATA}"))):
         check(f"guard refuses: {name}", await x)
     check("guard allows task work", not await g("Bash", command="python3 a.py"))
     check("login text can never be sent out", agent.leaks_secret("hi FAKE-SESSION-VALUE") and "TG_SESSION" not in os.environ)
