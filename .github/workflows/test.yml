@@ -25,6 +25,6 @@ jobs:
       - name: stops quickly when Railway asks
         run: |
           S=$(docker run --rm agent python -c "from telethon.sessions import StringSession as S; from telethon.crypto import AuthKey; s=S(); s.set_dc(2,'149.154.167.50',443); s.auth_key=AuthKey(bytes(range(256))); print(s.save())")
-          docker run -d --name a -e RAILWAY_ENVIRONMENT=test -e STARTUP_DELAY=300 -e TG_API_ID=1 -e TG_API_HASH=x -e TG_SESSION="$S" agent
-          sleep 15; docker logs a; docker logs a 2>&1 | grep -q "separate user"
-          time docker stop -t 10 a; test "$(docker inspect -f '{{.State.ExitCode}}' a)" = 0
+          docker run -d --name p2 -e RAILWAY_ENVIRONMENT=test -e STARTUP_DELAY=300 -e TG_API_ID=1 -e TG_API_HASH=x -e TG_SESSION="$S" agent
+          sleep 15; docker logs p2; docker logs p2 2>&1 | grep -q "separate user"
+          time docker stop -t 10 p2; test "$(docker inspect -f '{{.State.ExitCode}}' p2)" = 0
